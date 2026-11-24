@@ -44,6 +44,8 @@ static FHEONHEController::HEConfig mlp_he_config(const string &keysFolder) {
         heinitConfig.firstMod = 52;
         heinitConfig.numDigits = 4;
         heinitConfig.minScaleBits = 23;
+        /** 8 digits keep ring 2^14 under the HEORG24_128 bound (log QP <= 430): the default search stops at numDigits + 3 */
+        heinitConfig.maxDigits = 8;
     }
     heinitConfig.securityLevel = mlpSecurityLevel;
     heinitConfig.serialize = true;
