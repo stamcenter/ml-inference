@@ -2,23 +2,23 @@
   "model_name": "mlp",
   "dataset_name": "mnist",
   "Timing": {
-    "Test dataset generation": "2.6857s",
-    "Key Generation": "0.7667s",
-    "Encrypted model preprocessing": "0.0096s",
-    "Input generation": "1.6531s",
+    "Test dataset generation": "2.9945s",
+    "Key Generation": "0.7391s",
+    "Encrypted model preprocessing": "0.0043s",
+    "Input generation": "1.5934s",
     "Input preprocessing": "0.0023s",
-    "Input encryption": "13.2914s",
-    "Encrypted computation": "1582.2699s",
-    "Result decryption": "4.9577s",
-    "Result postprocessing": "0.0022s",
-    "Harness: Run inference for harness plaintext model": "1.485s",
-    "Harness: Run quality check": "0.0004s",
-    "Total": "1607.1241s"
+    "Input encryption": "15.5812s",
+    "Encrypted computation": "643.9792s",
+    "Result decryption": "4.4174s",
+    "Result postprocessing": "0.0023s",
+    "Harness: Run inference for harness plaintext model": "1.4946s",
+    "Harness: Run quality check": "0.0014s",
+    "Total": "670.8098s"
   },
   "Bandwidth": {
-    "Public and evaluation keys": "708.2M",
+    "Public and evaluation keys": "707.9M",
     "Encrypted input": "3.7G",
-    "Encrypted results": "752.0M"
+    "Encrypted results": "751.8M"
   },
   "Quality": {
     "Encrypted model quality": {
