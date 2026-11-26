@@ -21,18 +21,10 @@
 using namespace std;
 using namespace lbcrypto;
 
-/** LeNet-5 with the diagonal primitives of FHEON (FHEON's HEDiagonalSingleModels/LeNet5Diagonal): the architecture,
- *  the slot layout of every layer, the levels of the circuit and the encrypted inference. The context and keys are
- *  generated in client_key_generation, the weights are read from the CSV files of the weights folder by server_encrypted_compute.
- *
- *  128-bit security (default): a leveled chain (no bootstrapping) with a small scale, ring 2^15, every slot of the ring
- *  used (conv2 runs its 16 channels in parallel).
- *  Performance-efficient parameters (performanceMode = true): ring 2^13, one bootstrapping on the 128 slots of fc2. */
+/** LeNet-5 with the diagonal primitives of FHEON (HEDiagonalSingleModels/LeNet5Diagonal) */
 using ANNController = ANNDiagonalController;
 
-/** false: 128-bit security (HEStd_128_classic, uniform ternary secret), the benchmark setting.
- *  true: performance-efficient parameters (HEStd_NotSet, sparse secret), not a standard security level.
- *  Rebuild and rerun key generation after changing it: the client and the server must agree on it */
+/** false: 128-bit security (HEORG24_128), true: performance-efficient parameters */
 const bool performanceMode = false;
 /** security level of the CKKS context in bits (0 = performance efficient), see FHEONHEController::HEConfig */
 const int lenet5SecurityLevel = performanceMode ? 0 : 128;
@@ -72,8 +64,7 @@ inline bool lenet5_uses_bootstrapping() { return performanceMode; }
 /** level the input is encrypted at: the circuit before the bootstrapping (the whole circuit when leveled) ends with 3 towers */
 int lenet5_input_level(const CryptoContext<DCRTPoly> &context);
 
-/** slot layouts of the layers for a context of numSlots slots (see lenet5_fheon.cpp). The rotation keys of the client
- *  and the weight encoding of the server both follow them */
+/** slot layouts of the layers for a context of numSlots slots (see lenet5_fheon.cpp). */
 struct LeNet5Layouts {
     FHEONLayout conv1, conv2, pool1;
     vector<vector<int>> fc1Positions;

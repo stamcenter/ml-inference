@@ -33,12 +33,7 @@ const int convStride = 1;
 const int convPadding = 0;
 const int poolWidth = 2;
 
-/** 
- *  LeNet5Diagonal does for the two convolutions. Every scale bounds |x| at its ReLU for every image. The fully connected
- *  scales are the ones of LeNet5Diagonal (largest pre-activations over the MNIST test set 6.8 and 9.3; 6.9 and 9.6 over
- *  the training set). The convolution scales are the largest pre-activations of the plaintext network over the MNIST
- *  training and test sets (9.7 and 8.4), +5%, rounded up. Plaintext simulation of the circuit (degree 27, these scales)
- *  over the 10000 test images: 99.39% (exact ReLU 99.27%) */
+/** fixed ReLU scales: largest pre-activations over the MNIST training and test sets, +5%, rounded up */
 const double conv1ReluScale = 11;
 const double conv2ReluScale = 9;
 const double fc1ReluScale = 8;
@@ -49,25 +44,13 @@ int lenet5_input_level(const CryptoContext<DCRTPoly> &context) {
     return numTowers - (preBootstrapLevels + 2 + (lenet5_uses_bootstrapping() ? 0 : postBootstrapLevels));
 }
 
-/*************************************************** Layout of the network ********************************************
- * No layer compacts its output: the rows keep the 28-slot stride of the image all the way.
- *  conv1 : (1,28,28) -> (6,24,24), channel c at 672*c, value (y,x) at 28*y + x
- *  pool1 : window sums left in place, value (Y,X) at 56*Y + 2*X (the 1/4 is in the conv2 weights)
- *  conv2 : (6,12,12) -> (16,8,8), 4 groups of 4 channels at 672*g; the 4 channels of a group are
- *          interleaved in the gaps left by pool1, value (y,x) at 56*y + 2*x + {0, 1, 28, 29}.
- *          With 16384 slots or more (standard security levels): 16 groups of 1 channel, channel c at 672*c
- *  pool2 : fused into fc1, which reads the 4 slots of every window (the 1/4 is in the fc1 weights)
- *  fc1, fc2, fc3 : diagonals (outputs rounded up to a power of two), outputs in the first slots of ciphertexts of
- *          128, 128 and 16 slots
- **********************************************************************************************************************/
+/** Layout: no layer compacts its output, the rows keep the 28-slot stride of the image */
 LeNet5Layouts lenet5_layouts(ANNController &fheonANNController, int numSlots) {
     LeNet5Layouts layouts;
     int rowStride = imgWidth[0];
     int colStride = 1;
     int channelStride = imgWidth[1]*rowStride;
-    /** multiplexed conv2: its 16 output channels are packed as numGroups groups of channelStride slots, the channels of a
-     *  group interleaved in the gaps pool1 leaves (sub shifts). With the slots of a standard security level all 16
-     *  channels run in parallel, one per group */
+    /** conv2 packs its 16 channels in groups interleaved in the gaps pool1 leaves */
     bool parallelConv2 = numSlots >= channels[2]*channelStride;
     vector<int> conv2SubShifts = parallelConv2 ? vector<int>{0} : vector<int>{0, colStride, rowStride, rowStride + colStride};
     int channelsPerGroup = conv2SubShifts.size();
@@ -114,8 +97,7 @@ LeNet5::LeNet5(FHEONHEController &heController, ANNController &annController, Le
     cout << "         [server] conv2 layout: " << conv2Layout.numGroups << " groups of " << conv2Layout.subShifts.size()
          << " channel(s) on " << numSlots << " slots" << endl;
 
-    /** the levels are fixed by the circuit: conv1 on the fresh ciphertext, 1 level per layer, reluLevels per ReLU that
-     *  scales its input and chebyshevLevels per ReLU whose input is already scaled */
+    /** the levels are fixed by the circuit: conv1 on the fresh ciphertext, 1 level per layer */
     int conv1Level = lenet5_input_level(fheonHEController.getContext());
     int conv2Level = conv1Level + 1 + reluLevels;
     int fc1Level = conv2Level + 1 + reluLevels;
@@ -131,9 +113,7 @@ LeNet5::LeNet5(FHEONHEController &heController, ANNController &annController, Le
     conv2Bias = fheonANNController.encode_convolution_bias(fheonHEController, weights.conv2Bias, imgWidth[3], numSlots,
                                                            conv2Level, conv2Layout);
 
-    /** the fully connected layers produce their outputs already divided by the scale of their ReLU, and the next layer
-     *  multiplies it back (ReLU(x / s) = ReLU(x) / s): the ReLUs save the level of the scaling, and the bootstrapping
-     *  after fc2 works on values within [-1, 1] */
+    /** the fully connected layers produce their outputs already divided by the scale of their ReLU */
     FHEONLayout fc1Layout;
     fc1Layout.inputPositions = layouts.fc1Positions;
     fc1Layout.weightScale = fheonANNController.avgpool_weight_scale(poolWidth)/fc1ReluScale;

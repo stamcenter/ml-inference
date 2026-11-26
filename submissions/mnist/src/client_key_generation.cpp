@@ -30,8 +30,7 @@ static FHEONHEController::HEConfig lenet5_he_config(const string &keysFolder) {
     bool useBootstrapping = lenet5_uses_bootstrapping();
     heinitConfig.ringDim = 13;
     heinitConfig.numSlots = 12;
-    /** at a standard security level the ring holds more slots (2^15 at 128 bits): conv2 then runs its 16 channels as
-     *  16 parallel groups instead of 4 groups of 4 interleaved channels (see the layout in lenet5_fheon.cpp) */
+    /** at a standard security level conv2 runs its 16 channels in parallel */
     heinitConfig.fillSlots = true;
     heinitConfig.mlevelBootstrap = useBootstrapping ? max(postBootstrapLevels + 2, preBootstrapLevels + 1 - bootstrapDepth)
                                                     : preBootstrapLevels + postBootstrapLevels + 1;
@@ -39,9 +38,7 @@ static FHEONHEController::HEConfig lenet5_he_config(const string &keysFolder) {
     heinitConfig.firstMod = 50;
     heinitConfig.numDigits = 4;
     heinitConfig.levelBudget = {3, 3};
-    /** standard security levels: a leveled chain (no bootstrapping) with a small scale. The ring optimization brings it
-     *  to 2^15 at 128 bits: the chain stays precise down to a 22-bit scale, the first modulus keeps 6 bits above the
-     *  scale for the logits of the last level */
+    /** standard security levels: a leveled chain with a small scale */
     if (!useBootstrapping) {
         heinitConfig.firstMod = heinitConfig.dcrtBits + 6;
         heinitConfig.minScaleBits = 23;
@@ -94,16 +91,14 @@ int main(int argc, char *argv[]) {
     fs::create_directories(prms.pubkeydir());
     fs::create_directories(prms.seckeydir());
 
-    // Step 1: CryptoContext, key pair and relinearization key of LeNet5Diagonal, serialized to the public key
-    // directory (crypto-context.bin, public-key.bin, mult-keys.bin, sum-keys.bin and the parameters of the context)
+    // Step 1: context, key pair and relinearization key, serialized to the public key directory
     CryptoContext<DCRTPoly> context;
     FHEONHEController fheonHEController(context);
     lenet5_generate_context(fheonHEController, prms.pubkeydir().string());
     context = fheonHEController.getContext();
     ANNController fheonANNController(context);
 
-    // Step 2: a single key file: the rotations of every layer and, with the performance-efficient parameters, the
-    // bootstrapping keys of the 128 slots of fc2 (generated first: the file holds every key in memory)
+    // Step 2: one key file with the rotations (and the fc2 bootstrapping keys in performance mode)
     if (lenet5_uses_bootstrapping()) {
         fheonHEController.generate_bootstrapping_keys_for_slots(fcDiagonals);
     }
