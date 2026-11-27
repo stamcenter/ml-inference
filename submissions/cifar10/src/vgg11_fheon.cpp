@@ -31,15 +31,7 @@ const int convPadding = 1;
 const int convStride = 1;
 const int poolWidth = 2;
 
-/** Fixed ReLU scales. VGG11Diagonal divides every ReLU input by its largest value, read from the decrypted activations
- *  of the image, which the server cannot do. reluScales[r] bounds |x| at ReLU r for every image (the Chebyshev
- *  approximation diverges outside [-scale, scale]): the largest pre-activations of the plaintext network over the CIFAR-10
- *  training and test sets (60000 images), +5%, rounded up to 0.1.
- *  The ciphertexts hold the true activations (as in the ResNet-20 submission): every ReLU scales its input by 1/scale and
- *  multiplies its output back. Keeping the activations normalized within [0, 1] instead (VGG11Diagonal) leaves values of
- *  about 0.1 at the bootstrappings, whose error then dominates: logits off by up to 1.
- *  Plaintext simulation of the circuit (degree 119, these scales) over the 10000 test images: 86.37% (exact ReLU 87.56%;
- *  degree 27: 15%, degree 59: 69%), largest ReLU input 0.887 of its scale */
+/** fixed ReLU scales: largest pre-activations over the CIFAR-10 training and test sets, +5%, rounded up to 0.1 */
 static const vector<double> reluScales = {
     14.3, 22.6, 12.8, 9.6, 6.1, 7.6, 5.3, 10.2,     // conv1 - conv8
     13.1, 15.6};                                    // fc1, fc2
@@ -73,8 +65,7 @@ string vgg11_stage_key_file(int stage) {
     return "stage" + to_string(stage+1) + ".bin";
 }
 
-/** a bootstrapping is followed by a ReLU and a convolution or linear layer (reluLevels + 1 levels), or by a pooling and a
- *  convolution. When the two channel stages of the pooling downsampling do not fit in those levels, a single stage is used */
+/** a bootstrapping is followed by a ReLU and a convolution or linear layer */
 static FHEONLayout vgg11_pool_layout(int inputWidth, int inputChannels, int outputSlots) {
     FHEONLayout layout;
     layout.outputSlots = outputSlots;
@@ -167,12 +158,7 @@ static void use_stage_keys(FHEONHEController &fheonHEController, int stage) {
     fheonHEController.prepare_bootstrapping(stageSlots[stage]);
 }
 
-/*************************************************** Layout of the network ********************************************
- * Every convolution is a 3x3 "same" convolution evaluated over channel diagonals; its channels sit in consecutive blocks
- * of width^2 slots. A pooling halves the width and repacks its output on the slots of the next stage, whose ciphertexts
- * (and bootstrappings) have fewer slots. The global average pooling (2x2) is part of fc1. fc1, fc2 and fc3 run on 1024
- * slots with the keys of the last stage.
- **********************************************************************************************************************/
+/** Layout: 3x3 "same" convolutions over channel diagonals, every pooling repacks onto the slots of the next stage */
 Ctext vgg11_infer(FHEONHEController &fheonHEController, ANNController &fheonANNController, VGG11Weights &weights,
                   const Ctext &encryptedImage) {
     vector<int> widths = vgg11_stage_widths(), slots = vgg11_stage_slots();

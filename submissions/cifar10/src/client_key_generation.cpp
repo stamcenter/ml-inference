@@ -36,14 +36,12 @@ static FHEONHEController::HEConfig vgg11_he_config(const string &keysFolder) {
     heinitConfig.dcrtBits = 48;
     heinitConfig.firstMod = 52;
     heinitConfig.numDigits = 4;
-    /** the level budget of the ResNet-20 submission (degree-119 ReLUs, ring 2^16 at 128 bits); VGG11Diagonal uses {4, 4}
-     *  with degree-27 ReLUs */
+    /** the level budget of the ResNet-20 submission (degree-119 ReLUs, ring 2^16 at 128 bits) */
     heinitConfig.levelBudget = {3, 3};
     heinitConfig.securityLevel = vgg11SecurityLevel;
     heinitConfig.serialize = true;
     heinitConfig.keysFolder = keysFolder;
-    /** no keys with the context: the stage key files hold exactly the bootstrapping and rotation keys of their layers
-     *  (the diagonal primitives never call EvalSum) */
+    /** no keys with the context: the stage key files hold exactly the bootstrapping and rotation keys of their layers */
     heinitConfig.contextBootstrapKeys = false;
     heinitConfig.contextSumKeys = false;
     return heinitConfig;
@@ -63,8 +61,7 @@ int main(int argc, char *argv[]) {
     fs::create_directories(prms.pubkeydir());
     fs::create_directories(prms.seckeydir());
 
-    // Step 1: CryptoContext, key pair and relinearization key of VGG11Diagonal, serialized to the public key
-    // directory (crypto-context.bin, public-key.bin, mult-keys.bin and the parameters of the context)
+    // Step 1: context, key pair and relinearization key, serialized to the public key directory
     CryptoContext<DCRTPoly> context;
     FHEONHEController fheonHEController(context);
     fheonHEController.generate_context(vgg11_he_config(prms.pubkeydir().string()));
@@ -72,9 +69,7 @@ int main(int argc, char *argv[]) {
     context = fheonHEController.getContext();
     ANNController fheonANNController(context);
 
-    // Step 2: one key file per stage, generated one after the other: the bootstrapping keys for the slot count of the
-    // stage and the rotations of its layers (the last stage also holds the fully connected layers). The server loads
-    // one stage at a time
+    // Step 2: one key file per stage: its bootstrapping keys and the rotations of its layers
     vector<int> stageSlots = vgg11_stage_slots();
     if (stageSlots[numStages-1] != fcWidth) {
         throw runtime_error("the fully connected layers must have the slot count of the last stage");

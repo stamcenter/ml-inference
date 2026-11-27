@@ -12,7 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-
 #ifndef VGG11_FHEON_H_
 #define VGG11_FHEON_H_
 
@@ -25,15 +24,10 @@
 using namespace std;
 using namespace lbcrypto;
 
-/** VGG-11 with the diagonal primitives of FHEON (FHEON's HEDiagonalSingleModels/VGG11Diagonal): the architecture, the
- *  ReLU scales, the stages and their key files, the level of the input and the encrypted inference. The context and
- *  keys are generated in client_key_generation, the weights are read from the CSV files of the weights folder by
- *  server_encrypted_compute. */
+/** VGG-11 with the diagonal primitives of FHEON (HEDiagonalSingleModels/VGG11Diagonal) */
 using ANNController = ANNDiagonalController;
 
-/** false: 128-bit security (HEStd_128_classic), the benchmark setting.
- *  true: performance-efficient parameters (HEStd_NotSet, sparse secret), not a standard security level.
- *  Rebuild and rerun key generation after changing it: the client and the server must agree on it */
+/** false: 128-bit security (HEORG24_128), true: performance-efficient parameters */
 const bool performanceMode = false;
 /** security level of the CKKS context in bits (0 = performance efficient), see FHEONHEController::HEConfig */
 const int vgg11SecurityLevel = performanceMode ? 0 : 128;
@@ -47,9 +41,7 @@ inline void vgg11_init_fheon() {
     utils::program_start_time = std::chrono::steady_clock::now();
 }
 
-/** degree of the ReLU approximation. VGG11Diagonal uses 27 with the scale of every ReLU read from the decrypted
- *  activations of the image; with fixed scales (the server never decrypts) the approximation error builds up over the
- *  10 ReLUs and degree 119 is needed (see vgg11_fheon.cpp) */
+/** degree of the ReLU approximation: 119, as fixed scales need it over the 10 ReLUs */
 const int reluDegree = 119;
 /** levels of a ReLU: the Chebyshev evaluation (4 at degree 13, 5 at 27, 6 at 59, 7 at 119) and the scaling of its input */
 const int reluLevels = ((reluDegree > 59) ? 7 : (reluDegree > 27) ? 6 : (reluDegree > 13) ? 5 : 4) + 1;
@@ -99,16 +91,14 @@ vector<int> vgg11_stage_rotation_keys(ANNController &fheonANNController, int sta
 /** level the input is encrypted at: the circuit before the first bootstrapping (conv1 and its ReLU) ends with 3 towers */
 int vgg11_input_level(const CryptoContext<DCRTPoly> &context);
 
-/** the plaintext weights of VGG-11, as trained (the CSV files of the weights folder), by layer name
- *  ("conv1", ..., "conv8", "fc1", "fc2", "fc3") */
+/** the plaintext weights of VGG-11, as trained, by layer name */
 struct VGG11Weights {
     map<string, vector<vector<vector<vector<double>>>>> conv;
     map<string, vector<vector<double>>> linear;
     map<string, vector<double>> bias;
 };
 
-/** encrypted inference of one image, without decryption: the 10 logits in the first slots. Every stage has its own key
- *  file (its bootstrapping keys and the rotations of its layers): the model loads the keys of each stage before running it */
+/** encrypted inference of one image, without decryption: the 10 logits in the first slots. */
 Ctext vgg11_infer(FHEONHEController &fheonHEController, ANNController &fheonANNController, VGG11Weights &weights,
                   const Ctext &encryptedImage);
 
