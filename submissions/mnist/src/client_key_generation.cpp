@@ -38,8 +38,7 @@ static FHEONHEController::HEConfig mlp_he_config(const string &keysFolder) {
         heinitConfig.firstMod = 36;
         heinitConfig.numDigits = 1;
     } else {
-        /** 128-bit security: the ring optimization takes the smallest ring the standard accepts, with the largest
-         *  scale down to minScaleBits (the first modulus keeps its 6 bits above the scale) */
+        /** 128-bit security: the ring optimization takes the smallest ring the standard accepts */
         heinitConfig.dcrtBits = 46;
         heinitConfig.firstMod = 52;
         heinitConfig.numDigits = 4;
@@ -70,8 +69,7 @@ int main(int argc, char *argv[]) {
     fs::create_directories(prms.pubkeydir());
     fs::create_directories(prms.seckeydir());
 
-    // Step 1: leveled CryptoContext, key pair and relinearization key of the MLP, serialized to the public key
-    // directory (crypto-context.bin, public-key.bin, mult-keys.bin and the parameters of the context)
+    // Step 1: leveled context, key pair and relinearization key, serialized to the public key directory
     CryptoContext<DCRTPoly> context;
     FHEONHEController fheonHEController(context);
     fheonHEController.generate_leveled_context(mlp_he_config(prms.pubkeydir().string()));

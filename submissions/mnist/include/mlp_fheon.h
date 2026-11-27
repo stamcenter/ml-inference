@@ -21,25 +21,15 @@
 using namespace std;
 using namespace lbcrypto;
 
-/** The MLP of FHEON (HEDiagonalSingleModels/MLPDiagonal) with the diagonal primitives: the architecture, the slot
- *  layout of every layer, the levels of the circuit and the encrypted inference. The context and keys are generated in
- *  client_key_generation, the weights are read from the CSV files of the weights folder by server_encrypted_compute.
- *
- *  Both settings use a leveled chain (no bootstrapping) and sparse packing on 1024 slots.
- *  128-bit security (default): the ring optimization of FHEONHEController picks the smallest ring and the largest
- *  scale the standard accepts for the depth of the circuit.
- *  Performance-efficient parameters (performanceMode = true): the parameters of MLPDiagonal, ring 2^11. */
+/** The MLP of FHEON with the diagonal primitives (HEDiagonalSingleModels/MLPDiagonal) */
 using ANNController = ANNDiagonalController;
 
-/** false: 128-bit security (HEStd_128_classic, uniform ternary secret), the benchmark setting.
- *  true: performance-efficient parameters (HEStd_NotSet, sparse secret), not a standard security level.
- *  Rebuild and rerun key generation after changing it: the client and the server must agree on it */
+/** false: 128-bit security (HEORG24_128), true: performance-efficient parameters */
 const bool performanceMode = false;
 /** security level of the CKKS context in bits (0 = performance efficient), see FHEONHEController::HEConfig */
 const int mlpSecurityLevel = performanceMode ? 0 : 128;
 
-/** degree of the ReLU approximation: 6 levels at degree 59, 5 at 27 and 4 at 13. The linear layers scale the inputs
- *  of the ReLUs, so no ReLU spends a level on scaling */
+/** degree of the ReLU approximation: 6 levels at degree 59, 5 at 27 and 4 at 13. */
 const int reluDegree = 27;
 const int chebyshevLevels = (reluDegree > 27) ? 6 : (reluDegree > 13) ? 5 : 4;
 /** fc1 + ReLU + fc2 + ReLU + fc3 */
@@ -49,8 +39,7 @@ const int circuitLevels = 3 + 2*chebyshevLevels;
 const vector<int> channels = {784, 128, 64, 10};
 /** log2 of the slots of the input ciphertext: the 784 pixels, rounded up to a power of two */
 const int inputSlotsLog2 = 10;
-/** slots of the input ciphertext of every layer: each linear layer returns its outputs in a ciphertext with as many
- *  slots as it has diagonals (its outputs rounded up to a power of two) */
+/** slots of the input ciphertext of every layer (each layer outputs as many slots as it has diagonals) */
 const vector<int> fcSlots = {1 << inputSlotsLog2, 128, 64};
 
 /** FHEON log verbosity: 0 silent, 1 layer names, 2 timings and memory of every operation */

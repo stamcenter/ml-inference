@@ -28,10 +28,7 @@
 
 #include <iostream>
 
-/** Fixed ReLU scales: MLPDiagonal reads the scale of each ReLU from the decrypted pre-activations, which the server
- *  cannot do. Every scale bounds |x| at its ReLU for every image: the largest pre-activations of the plaintext network
- *  over the MNIST training and test sets are 8.6 (fc1) and 11.7 (fc2), +5%, rounded up. Plaintext simulation of the
- *  circuit (degree 27, these scales) over the 10000 test images: 98.26% (exact ReLU 98.21%), largest ReLU input 0.95 */
+/** fixed ReLU scales: largest pre-activations over the MNIST training and test sets, +5%, rounded up */
 const double fc1ReluScale = 10;
 const double fc2ReluScale = 13;
 
@@ -50,13 +47,7 @@ vector<int> mlp_rotation_keys(ANNController &fheonANNController) {
     return serialize_rotation_keys(rotation_keys);
 }
 
-/*************************************************** Weight encoding *************************************************
- *  fc1 : 784 -> 128, on the 1024-slot input,  128 diagonals
- *  fc2 : 128 -> 64,  on a 128-slot ciphertext, 64 diagonals
- *  fc3 : 64 -> 10,   on a 64-slot ciphertext,  16 diagonals
- * fc1 and fc2 produce their outputs already divided by the scale of their ReLU, and the next layer multiplies it back
- * (ReLU(x / s) = ReLU(x) / s): the ReLUs evaluate their approximation on [-1, 1] without a scaling level.
- **********************************************************************************************************************/
+/** Weight encoding: fc1 784 -> 128, fc2 128 -> 64, fc3 64 -> 10, each over its diagonals */
 MLP::MLP(FHEONHEController &heController, ANNController &annController, MLPWeights weights)
     : fheonHEController(heController), fheonANNController(annController) {
     /** the levels are fixed by the circuit: 1 level per layer and chebyshevLevels per ReLU */

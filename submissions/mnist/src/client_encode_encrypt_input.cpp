@@ -53,8 +53,7 @@ int main(int argc, char *argv[]) {
 		for (auto &val : input_vector) {
 			val = (val - 0.1307f) / 0.3081f;
 		}
-		// MLPDiagonal input: the 784 pixels in the first slots of the 1024 slots, zeros in the others, encrypted at
-		// the level of the circuit
+		// the 784 pixels in the first slots, encrypted at the input level of the circuit
 		std::vector<double> input_values(input_vector.begin(), input_vector.end());
 		Plaintext plaintext = cc->MakeCKKSPackedPlaintext(input_values, 1, input_level);
 		ctxt = cc->Encrypt(pk, plaintext);
