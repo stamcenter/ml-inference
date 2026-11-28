@@ -69,6 +69,12 @@ link_directories( ${CMAKE_CURRENT_SOURCE_DIR}/pre-built-library )
 # set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
 add_link_options(-Wl,--no-as-needed)
 
+# Use classic RPATH (DT_RPATH) instead of the linker's default RUNPATH (DT_RUNPATH).
+# RPATH is searched before LD_LIBRARY_PATH, so these executables always find this
+# project's own OpenFHE build even if a different OpenFHE version's lib directory
+# (e.g. /usr/local/lib) is present in LD_LIBRARY_PATH.
+add_link_options(-Wl,--disable-new-dtags)
+
 # These should take care of setting the correct LD path without manually setting LD_LIBRARY_PATH. 
 # But if a shared library or symbol lookup error occurs, you need to set the LD_LIBRARY_PATH environment 
 # to the OpenFHE lib directory: export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/path/to/OpenFHE/lib
