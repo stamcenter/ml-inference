@@ -83,34 +83,33 @@ if(TARGET HEXL::hexl)
     link_libraries(HEXL::hexl)
 endif()
 
-
 # --------------------------------------------------------------------
-# 4.  Create FHEON library
+# 4.  Create FHEON library (HE controller and diagonal ANN controller)
 # --------------------------------------------------------------------
-add_library( fheonhecontroller ../fheon/FHEONHEController.cpp )
-target_include_directories( fheonhecontroller PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include/fheon )
-add_library( fheonanncontroller ../fheon/FHEONANNController.cpp )
-target_include_directories( fheonanncontroller PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include/fheon )
+add_library( fheonhecontroller fheon/FHEONHEController.cpp )
+add_library( fheonannstandardcontroller fheon/FHEONANNStandardController.cpp )
+target_link_libraries( fheonannstandardcontroller fheonhecontroller )
+add_library( fheonanndiagonalcontroller fheon/FHEONANNDiagonalController.cpp )
+target_link_libraries( fheonanndiagonalcontroller fheonannstandardcontroller )
 
-#-----------------------------------------------------------------------
-# Create the FHEON Libraries
-#------------------------------------------------------------------------
 add_library( encryption_utils src/encryption_utils.cpp )
-target_include_directories( encryption_utils PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include )
+
+# The ResNet-20 model (architecture, stages, levels and layers) shared by the client and the server
+add_library( resnet20_fheon src/resnet20_fheon.cpp )
+target_link_libraries( resnet20_fheon fheonanndiagonalcontroller )
 
 # --------------------------------------------------------------------
 # 5.  Each *.cpp file becomes its own executable.
 #     The seven stage names are hard-wired by the benchmark contract.
 # --------------------------------------------------------------------
- 
+
 add_executable( client_key_generation src/client_key_generation.cpp )
-target_link_libraries( client_key_generation fheonanncontroller )
-target_link_libraries( client_key_generation fheonhecontroller )
+target_link_libraries( client_key_generation resnet20_fheon )
 
 add_executable( client_preprocess_input src/client_preprocess_input.cpp )
 
 add_executable( client_encode_encrypt_input src/client_encode_encrypt_input.cpp )
-target_link_libraries( client_encode_encrypt_input encryption_utils )
+target_link_libraries( client_encode_encrypt_input encryption_utils resnet20_fheon )
 
 add_executable( client_decrypt_decode src/client_decrypt_decode.cpp )
 target_link_libraries( client_decrypt_decode encryption_utils )
@@ -119,9 +118,6 @@ add_executable( client_postprocess src/client_postprocess.cpp )
 
 add_executable( server_preprocess_model src/server_preprocess_model.cpp )
 
-add_executable( server_encrypted_compute src/server_encrypted_compute.cpp src/resnet20_fheon.cpp )
-
-target_link_libraries( server_encrypted_compute encryption_utils )
-target_link_libraries( server_encrypted_compute fheonhecontroller )
-target_link_libraries( server_encrypted_compute fheonanncontroller )
-target_compile_definitions(server_encrypted_compute PRIVATE WEIGHTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/weights/resnet20/")
+add_executable( server_encrypted_compute src/server_encrypted_compute.cpp )
+target_link_libraries( server_encrypted_compute encryption_utils resnet20_fheon )
+target_compile_definitions( server_encrypted_compute PRIVATE WEIGHTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/weights/resnet20/" )
