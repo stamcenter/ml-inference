@@ -48,7 +48,19 @@ cmake --build build
 
 ## Security
 
-The default configuration targets 128-bit security, and a faster performance-oriented mode is available through the project settings.
+The security level is set by `toyMode` in `include/lenet5_fheon.h`: `false` (the default) for 128 bits, `true` for toy parameters.
+
+### CKKS Parameters, 128 bits
+- **Ciphertexts depth**: 28 (leveled, no bootstrapping)
+- **Scale / first modulus**: 25 / 52 bits, 8 key-switching digits
+- **log Q / log QP**: 731 / 851 (`HEORG24_128` allows log QP <= 868 at this ring dimension)
+- **Ring dimension**: 32768
+- **Number of Slots**: 16384
+- **Secret key distribution**: `UNIFORM_TERNARY`. The circuit is leveled, so every operation uses the uniform ternary secret key covered by the `HEORG24_128` tables.
+
+### Toy parameters (`toyMode = true`)
+
+Ring dimension 8192 (4096 slots) with one bootstrapping before the `fc2` ReLU, so the secret key distribution is `HYBRID_TERNARY`: the same uniform ternary secret key, with a sparse secret only for the modulus raise of the bootstrapping. Not secure: for testing only.
 
 ## Notes
 

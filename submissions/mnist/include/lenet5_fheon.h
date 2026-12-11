@@ -24,10 +24,10 @@ using namespace lbcrypto;
 /** LeNet-5 with the diagonal primitives of FHEON (HEDiagonalSingleModels/LeNet5Diagonal) */
 using ANNController = ANNDiagonalController;
 
-/** false: 128-bit security (HEORG24_128), true: performance-efficient parameters */
-const bool performanceMode = false;
-/** security level of the CKKS context in bits (0 = performance efficient), see FHEONHEController::HEConfig */
-const int lenet5SecurityLevel = performanceMode ? 0 : 128;
+/** false: 128-bit security (HEORG24_128), true: toy parameters (smaller ring, not secure) */
+const bool toyMode = false;
+/** security level of the CKKS context in bits (0 = toy parameters), see FHEONHEController::HEConfig */
+const int lenet5SecurityLevel = toyMode ? 0 : 128;
 
 /** degree of the ReLU approximation: 6 levels at degree 59, 5 at 27 and 4 at 13 (plus one when the ReLU scales its input) */
 const int reluDegree = 27;
@@ -58,8 +58,8 @@ inline void lenet5_init_fheon() {
 /** the key file of the rotation (and bootstrapping) keys the client generates and the server loads */
 const string lenet5KeyFile = "lenet5.bin";
 
-/** one bootstrapping at the performance-efficient level, leveled at the standard levels */
-inline bool lenet5_uses_bootstrapping() { return performanceMode; }
+/** one bootstrapping with the toy parameters, leveled at the standard levels */
+inline bool lenet5_uses_bootstrapping() { return toyMode; }
 
 /** level the input is encrypted at: the circuit before the bootstrapping (the whole circuit when leveled) ends with 3 towers */
 int lenet5_input_level(const CryptoContext<DCRTPoly> &context);

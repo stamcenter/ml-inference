@@ -98,7 +98,7 @@ int main(int argc, char *argv[]) {
     context = fheonHEController.getContext();
     ANNController fheonANNController(context);
 
-    // Step 2: one key file with the rotations (and the fc2 bootstrapping keys in performance mode)
+    // Step 2: one key file with the rotations (and the fc2 bootstrapping keys in toy mode)
     if (lenet5_uses_bootstrapping()) {
         fheonHEController.generate_bootstrapping_keys_for_slots(fcDiagonals);
     }

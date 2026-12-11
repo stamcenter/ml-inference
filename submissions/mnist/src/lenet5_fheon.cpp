@@ -156,7 +156,7 @@ Ctext LeNet5::infer(const Ctext &encryptedImage) {
     x = fheonANNController.he_linear(x, fc1Weights, fc1Bias, channels[3], channels[4], 0);
     x = fheonANNController.he_relu(x, 1, x->GetSlots(), reluDegree);
 
-    /** fc2: 120 -> 84, bootstrapping at the performance-efficient level, ReLU (input already scaled) */
+    /** fc2: 120 -> 84, bootstrapping with the toy parameters, ReLU (input already scaled) */
     cout << "         [server] FC 2" << endl;
     x = fheonANNController.he_linear(x, fc2Weights, fc2Bias, channels[4], channels[5], 0);
     if (lenet5_uses_bootstrapping()) {
