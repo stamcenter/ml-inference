@@ -34,13 +34,13 @@ The values are the averages of the three runs under [`measurements/cifar10/`](me
 
 | | size 0 (1) | size 1 (100) |
 | --- | --- | --- |
-| Harness `Key Generation` | 259.50 s | 31.20 s |
-| Harness `Encrypted model preprocessing` | 0.108 s | 0.016 s |
-| Harness `Input encryption` | 0.31 s | 4.30 s |
-| Harness `Encrypted computation` | 207.22 s | 13336.75 s |
-| └─ per image | **207.22 s** | **133.37 s** |
-| Harness `Result decryption` | 0.35 s | 7.71 s |
-| Public + evaluation keys | 65.7G | 43.9G |
+| Harness `Key Generation` | 31.01 s | 31.20 s |
+| Harness `Encrypted model preprocessing` | 0.044 s | 0.016 s |
+| Harness `Input encryption` | 0.29 s | 4.30 s |
+| Harness `Encrypted computation` | 126.95 s | 13336.75 s |
+| └─ per image | **126.95 s** | **133.37 s** |
+| Harness `Result decryption` | 0.29 s | 7.71 s |
+| Public + evaluation keys | 43.9G | 43.9G |
 | Encrypted input | 13.0M | 1.3G |
 | Encrypted results | 3.0M | 300.2M |
 | **Accuracy** | n/a | **0.88** |

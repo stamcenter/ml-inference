@@ -2,19 +2,19 @@
   "model_name": "vgg11",
   "dataset_name": "cifar10",
   "Timing": {
-    "Test dataset generation": "9.0508s",
-    "Key Generation": "259.5013s",
-    "Encrypted model preprocessing": "0.1077s",
-    "Input generation": "4.2153s",
-    "Input preprocessing": "0.0025s",
-    "Input encryption": "0.3164s",
-    "Encrypted computation": "195.9823s",
-    "Result decryption": "0.3701s",
-    "Result postprocessing": "0.0026s",
-    "Total": "469.5491s"
+    "Test dataset generation": "7.3814s",
+    "Key Generation": "31.0138s",
+    "Encrypted model preprocessing": "0.0436s",
+    "Input generation": "2.1404s",
+    "Input preprocessing": "0.0022s",
+    "Input encryption": "0.286s",
+    "Encrypted computation": "126.382s",
+    "Result decryption": "0.282s",
+    "Result postprocessing": "0.0024s",
+    "Total": "167.5338s"
   },
   "Bandwidth": {
-    "Public and evaluation keys": "65.7G",
+    "Public and evaluation keys": "43.9G",
     "Encrypted input": "13.0M",
     "Encrypted results": "3.0M"
   },
