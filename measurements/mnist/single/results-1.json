@@ -1,0 +1,22 @@
+{
+  "model_name": "lenet5",
+  "dataset_name": "mnist",
+  "Timing": {
+    "Test dataset generation": "2.8414s",
+    "Key Generation": "4.6498s",
+    "Encrypted model preprocessing": "0.0092s",
+    "Input generation": "1.5221s",
+    "Input preprocessing": "0.0037s",
+    "Input encryption": "0.1291s",
+    "Encrypted computation": "17.2617s",
+    "Result decryption": "0.0938s",
+    "Result postprocessing": "0.0022s",
+    "Total": "26.513s"
+  },
+  "Bandwidth": {
+    "Public and evaluation keys": "7.4G",
+    "Encrypted input": "14.5M",
+    "Encrypted results": "1.5M"
+  },
+  "Server Reported": {}
+}

@@ -94,8 +94,6 @@ LeNet5::LeNet5(FHEONHEController &heController, ANNController &annController, Le
     conv1Layout = layouts.conv1;
     pool1Layout = layouts.pool1;
     conv2Layout = layouts.conv2;
-    cout << "         [server] conv2 layout: " << conv2Layout.numGroups << " groups of " << conv2Layout.subShifts.size()
-         << " channel(s) on " << numSlots << " slots" << endl;
 
     /** the levels are fixed by the circuit: conv1 on the fresh ciphertext, 1 level per layer */
     int conv1Level = lenet5_input_level(fheonHEController.getContext());
@@ -139,25 +137,25 @@ Ctext LeNet5::infer(const Ctext &encryptedImage) {
     Ctext x = encryptedImage;
 
     /** conv1: (1,28,28) -> (6,24,24), ReLU, pool1 -> (6,12,12) */
-    cout << "         [server] Layer 1" << endl;
+    // cout << "         [server] Layer 1" << endl;
     x = fheonANNController.he_convolution(x, conv1Kernel, conv1Bias, imgWidth[0], channels[0], channels[1], kernelWidth,
                                           convPadding, convStride, conv1Layout);
     x = fheonANNController.he_relu(x, conv1ReluScale, x->GetSlots(), reluDegree);
     x = fheonANNController.he_avgpool(x, imgWidth[1], channels[1], poolWidth, poolWidth, pool1Layout);
 
     /** conv2: (6,12,12) -> (16,8,8), ReLU; pool2 is part of fc1 */
-    cout << "         [server] Layer 2" << endl;
+    // cout << "         [server] Layer 2" << endl;
     x = fheonANNController.he_convolution(x, conv2Kernel, conv2Bias, imgWidth[2], channels[1], channels[2], kernelWidth,
                                           convPadding, convStride, conv2Layout);
     x = fheonANNController.he_relu(x, conv2ReluScale, x->GetSlots(), reluDegree);
 
     /** fc1: 256 -> 120, ReLU (input already scaled) */
-    cout << "         [server] FC 1" << endl;
+    // cout << "         [server] FC 1" << endl;
     x = fheonANNController.he_linear(x, fc1Weights, fc1Bias, channels[3], channels[4], 0);
     x = fheonANNController.he_relu(x, 1, x->GetSlots(), reluDegree);
 
     /** fc2: 120 -> 84, bootstrapping with the toy parameters, ReLU (input already scaled) */
-    cout << "         [server] FC 2" << endl;
+    // cout << "         [server] FC 2" << endl;
     x = fheonANNController.he_linear(x, fc2Weights, fc2Bias, channels[4], channels[5], 0);
     if (lenet5_uses_bootstrapping()) {
         x = fheonHEController.bootstrap_function(x, bootstrapIterations);
@@ -165,7 +163,7 @@ Ctext LeNet5::infer(const Ctext &encryptedImage) {
     x = fheonANNController.he_relu(x, 1, x->GetSlots(), reluDegree);
 
     /** fc3: 84 -> 10 logits */
-    cout << "         [server] FC 3" << endl;
+    // cout << "         [server] FC 3" << endl;
     int level = fheonANNController.convolution_kernel_level(x, imgWidth[0]);
     if (level != fc3Level) {
         fc3Level = level;

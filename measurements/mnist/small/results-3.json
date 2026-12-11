@@ -2,23 +2,23 @@
   "model_name": "lenet5",
   "dataset_name": "mnist",
   "Timing": {
-    "Test dataset generation": "3.368s",
-    "Key Generation": "4.9084s",
-    "Encrypted model preprocessing": "0.0105s",
-    "Input generation": "1.4614s",
-    "Input preprocessing": "0.0025s",
-    "Input encryption": "7.0074s",
-    "Encrypted computation": "948.6188s",
-    "Result decryption": "1.8363s",
-    "Result postprocessing": "0.0021s",
-    "Harness: Run inference for harness plaintext model": "1.4574s",
-    "Harness: Run quality check": "0.0008s",
-    "Total": "968.6736s"
+    "Test dataset generation": "3.0863s",
+    "Key Generation": "4.5686s",
+    "Encrypted model preprocessing": "0.0089s",
+    "Input generation": "1.4538s",
+    "Input preprocessing": "0.0024s",
+    "Input encryption": "4.1856s",
+    "Encrypted computation": "557.4676s",
+    "Result decryption": "1.454s",
+    "Result postprocessing": "0.0022s",
+    "Harness: Run inference for harness plaintext model": "1.429s",
+    "Harness: Run quality check": "0.0003s",
+    "Total": "573.6586s"
   },
   "Bandwidth": {
     "Public and evaluation keys": "7.4G",
     "Encrypted input": "1.4G",
-    "Encrypted results": "150.3M"
+    "Encrypted results": "150.2M"
   },
   "Quality": {
     "Encrypted model quality": {
