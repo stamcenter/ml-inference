@@ -2,21 +2,21 @@
   "model_name": "mlp",
   "dataset_name": "mnist",
   "Timing": {
-    "Test dataset generation": "3.0116s",
-    "Key Generation": "0.0448s",
-    "Encrypted model preprocessing": "0.003s",
-    "Input generation": "1.7082s",
-    "Input preprocessing": "0.0024s",
-    "Input encryption": "0.015s",
-    "Encrypted computation": "0.2084s",
-    "Result decryption": "0.0158s",
-    "Result postprocessing": "0.0022s",
-    "Total": "5.0114s"
+    "Test dataset generation": "5.1566s",
+    "Key Generation": "0.8224s",
+    "Encrypted model preprocessing": "0.0182s",
+    "Input generation": "1.6178s",
+    "Input preprocessing": "0.0045s",
+    "Input encryption": "0.0332s",
+    "Encrypted computation": "1.2939s",
+    "Result decryption": "0.0212s",
+    "Result postprocessing": "0.0019s",
+    "Total": "8.9695s"
   },
   "Bandwidth": {
-    "Public and evaluation keys": "17.3M",
-    "Encrypted input": "483.5K",
-    "Encrypted results": "98.1K"
+    "Public and evaluation keys": "707.9M",
+    "Encrypted input": "3.8M",
+    "Encrypted results": "769.8K"
   },
   "Server Reported": {}
 }
