@@ -61,11 +61,12 @@ int main(int argc, char *argv[]) {
     MLP mlp(fheonHEController, fheonANNController, load_mlp_weights(WEIGHTS_DIR));
 
     fs::create_directories(prms.ctxtdowndir());
-    std::cout << "         [server] run encrypted MNIST inference" << std::endl;
+    std::cout << "         [server] Run encrypted MNIST inference" << std::endl;
     Ctext ctxt;
+    // Progress is printed every few ciphertexts, depending on the instance size (single, small, medium, large).
+    const size_t progress_intervals[] = {1, 10, 50, 500};
+    const size_t progress_interval = progress_intervals[int(size)];
     for (size_t i = 0; i < prms.getBatchSize(); ++i) {
-
-        cout << endl<< "         [server] Processing Input " << i << std::endl;
         auto input_ctxt_path = prms.ctxtupdir() / ("cipher_input_" + std::to_string(i) + ".bin");
         if (!Serial::DeserializeFromFile(input_ctxt_path, ctxt, SerType::BINARY)) {
             throw std::runtime_error("Failed to get ciphertexts from " + input_ctxt_path.string());
@@ -74,8 +75,10 @@ int main(int argc, char *argv[]) {
         auto ctxtResult = mlp.infer(ctxt);
         auto end = std::chrono::high_resolution_clock::now();
         auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
-        std::cout << "         [server] Execution time for ciphertext " << i
-                  << " : " << duration.count() / 1000.0 << " seconds" << std::endl;
+        if ((i + 1) % progress_interval == 0 || i + 1 == prms.getBatchSize()) {
+            std::cout << "         [server] Processed " << (i + 1) << "/" << prms.getBatchSize()
+                      << " ciphertexts, last one took " << duration.count() / 1000.0 << " seconds" << std::endl;
+        }
         auto result_ctxt_path = prms.ctxtdowndir() / ("cipher_result_" + std::to_string(i) + ".bin");
         Serial::SerializeToFile(result_ctxt_path, ctxtResult, SerType::BINARY);
     }
