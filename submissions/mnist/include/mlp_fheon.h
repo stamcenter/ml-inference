@@ -24,10 +24,10 @@ using namespace lbcrypto;
 /** The MLP of FHEON with the diagonal primitives (HEDiagonalSingleModels/MLPDiagonal) */
 using ANNController = ANNDiagonalController;
 
-/** false: 128-bit security (HEORG24_128), true: performance-efficient parameters */
-const bool performanceMode = false;
-/** security level of the CKKS context in bits (0 = performance efficient), see FHEONHEController::HEConfig */
-const int mlpSecurityLevel = performanceMode ? 0 : 128;
+/** false: 128-bit security (HEORG24_128), true: toy parameters (smaller ring, not secure) */
+const bool toyMode = false;
+/** security level of the CKKS context in bits (0 = toy parameters), see FHEONHEController::HEConfig */
+const int mlpSecurityLevel = toyMode ? 0 : 128;
 
 /** degree of the ReLU approximation: 6 levels at degree 59, 5 at 27 and 4 at 13. */
 const int reluDegree = 27;

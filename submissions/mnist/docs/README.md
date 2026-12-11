@@ -57,17 +57,24 @@ cmake --build build
 
 ## Security
 
-The default configuration targets 128-bit security (`HEStd_128_classic`). The circuit is leveled (13 levels, no
-bootstrapping), and the ring optimization of `FHEONHEController` picks ring dimension 2^14 with a 24-bit scale and
-8 key-switching digits (log QP = 425, the standard allows 438). The 784 pixels are packed into 1024 of the 8192 slots.
+The security level is set by `toyMode` in `include/mlp_fheon.h`: `false` (the default) for 128 bits, `true` for toy
+parameters. Rebuild and rerun key generation after changing it.
 
-Setting `performanceMode = true` in `include/mlp_fheon.h` uses the parameters of MLPDiagonal instead: ring 2^11,
-32-bit scale, not a standard security level. Rebuild and rerun key generation after changing it.
+The default configuration satisfies the **128-bit security level** of the HomomorphicEncryption.org security guidelines
+(`HEORG24_128`, [ePrint 2024/463](https://eprint.iacr.org/2024/463)). The circuit is leveled (13 levels, no
+bootstrapping), and the ring optimization of `FHEONHEController` picks ring dimension 2^14 with a 24-bit scale and
+8 key-switching digits (log QP = 425, `HEORG24_128` allows 430). The 784 pixels are packed into 1024 of the 8192 slots.
+
+- **Secret key distribution**: `UNIFORM_TERNARY`. The circuit is leveled, so every operation uses the uniform ternary
+  secret key covered by the `HEORG24_128` tables.
+
+Setting `toyMode = true` uses the parameters of MLPDiagonal instead: ring 2^11, 32-bit scale and the same
+`UNIFORM_TERNARY` secret key distribution. Not secure: for testing only.
 
 | Setting      | Ring | Keys   | Encrypted inference per image | `small` accuracy |
 |--------------|------|--------|-------------------------------|------------------|
 | 128-bit      | 2^14 | 708 MB | 1.6 s                         | 98/100           |
-| Performance  | 2^11 | 17 MB  | 0.11 s                        | 98/100           |
+| Toy          | 2^11 | 17 MB  | 0.11 s                        | 98/100           |
 
 ## Notes
 

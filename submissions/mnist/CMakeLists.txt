@@ -79,7 +79,7 @@ if(TARGET HEXL::hexl)
 endif()
 
 
-# The security level of the CKKS context (128 bits or performance efficient) is set by performanceMode in
+# The security level of the CKKS context (128 bits or toy parameters) is set by toyMode in
 # include/mlp_fheon.h
 
 # --------------------------------------------------------------------

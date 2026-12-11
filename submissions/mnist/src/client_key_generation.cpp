@@ -32,7 +32,7 @@ static FHEONHEController::HEConfig mlp_he_config(const string &keysFolder) {
     /** the whole circuit, plus one tower so the logits end above the first modulus */
     heinitConfig.mlevelBootstrap = circuitLevels + 1;
     heinitConfig.levelBudget = {3, 3};
-    if (performanceMode) {
+    if (toyMode) {
         /** the parameters of MLPDiagonal */
         heinitConfig.dcrtBits = 32;
         heinitConfig.firstMod = 36;
